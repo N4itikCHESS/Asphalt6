@@ -807,11 +807,12 @@ function drawMenus(dt) {
     const tn = TRK[lob.track | 0] ? TRK[lob.track | 0].name : '';
     text(tn, W / 2, 204, 2, '#ffe040', 1); text('LAPS ' + (lob.laps || 2), W / 2, 224, 2, '#fff', 1);
     if (NET.host) {
+      text(NET.ready ? 'ONLINE' : 'CONNECTING...', W - 8, 8, 1, NET.ready ? '#60ff80' : '#bcd', 2);
       ctx.fillStyle = '#ffe040'; ctx.beginPath(); ctx.moveTo(9, 204); ctx.lineTo(3, 211); ctx.lineTo(9, 218); ctx.fill(); ctx.beginPath(); ctx.moveTo(W - 9, 204); ctx.lineTo(W - 3, 211); ctx.lineTo(W - 9, 218); ctx.fill();
       addHit(0, 196, 60, 26, () => menuKey('left')); addHit(W - 60, 196, 60, 26, () => menuKey('right')); addHit(70, 220, 100, 22, () => menuKey('down'));
       const n = lob.pl.filter(Boolean).length;
       button(30, 250, 180, 28, n > 1 ? 'START' : 'NEED 2 PLAYERS', n > 1 ? '#ffe040' : '#8a8a8a', () => menuKey('ok'));
-    } else text(NET.ready ? 'WAITING FOR HOST' : 'CONNECTING...', W / 2, 258, 2, '#bcd', 1);
+    } else text(NET.ready ? 'CONNECTED - WAITING FOR HOST' : 'CONNECTING...', W / 2, 258, 1, '#bcd', 1);
     text('BACK', W / 2, 294, 2, '#bcd', 1); addHit(60, 284, 120, 30, () => menuKey('back'));
   } else if (m === 'track') {
     const T = bgWorld(save.track, dt); dim(.15);
@@ -859,7 +860,17 @@ const NET = { host: 0, peer: null, conn: null, pl: [null, null, null, null], slo
 const SLOTCOL = ['#d42b2b', '#2c6bd8', '#2fb050', '#f0b020'];
 const GRID = [{ x: 0, p: 9 }, { x: .62, p: 9 }, { x: -.62, p: 9 }, { x: 0, p: 4 }];
 const CODE_AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PFX = 'a6x240-';
-function peerOpts() { return Object.assign({ debug: 0 }, window.A6_PEER_CFG || {}); }
+// PeerJS cloud signalling is used for room discovery; the race itself is P2P.
+// A custom PeerServer can be supplied before this script with A6_PEER_CFG.
+function peerOpts() {
+  return Object.assign({
+    host: '0.peerjs.com', port: 443, path: '/', secure: true, debug: 0,
+    config: { iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+    ] }
+  }, window.A6_PEER_CFG || {});
+}
 function silence() { if (AC) { engG.gain.value = 0; skidG.gain.value = 0; } }
 function netReset() {
   clearTimeout(NET.to); try { NET.peer && NET.peer.destroy(); } catch (e) {}
@@ -883,11 +894,13 @@ function hostGame() {
   if (typeof Peer === 'undefined') { failNet('NO NETWORK LIB'); return; }
   NET.host = 1; NET.slot = 0; NET.lob = { pl: [1, 0, 0, 0], track: save.track, laps: save.opt.laps };
   let tries = 0;
+  NET.to = setTimeout(() => { if (NET.peer && !NET.code) failNet('ROOM SERVER TIMEOUT'); }, 16000);
   const open = () => {
     const code = Array.from({ length: 4 }, () => CODE_AL[(Math.random() * CODE_AL.length) | 0]).join('');
     let p; try { p = new Peer(PFX + code, peerOpts()); } catch (e) { failNet('NO WEBRTC'); return; }
     NET.peer = p;
-    p.on('open', () => { NET.code = code; });
+    p.on('open', () => { clearTimeout(NET.to); NET.code = code; NET.ready = 1; });
+    p.on('disconnected', () => { if (NET.peer === p && NET.host) { NET.err = 'SIGNAL SERVER LOST'; } });
     p.on('connection', hostConn);
     p.on('error', e => {
       if (NET.peer !== p) return;
@@ -933,8 +946,9 @@ function joinGame(code) {
   NET.to = setTimeout(() => { if (!NET.ready && NET.peer === p) failNet('NO RESPONSE'); }, 14000);
   p.on('open', () => {
     const c = p.connect(PFX + code, { serialization: 'json', reliable: true }); NET.conn = c;
-    c.on('open', () => { try { c.send({ t: 'H' }); } catch (e) {} });
+    c.on('open', () => { try { c.send({ t: 'H', v: 1 }); } catch (e) { failNet('SEND FAILED'); } });
     c.on('data', applyMsg);
+    c.on('error', () => { if (NET.peer === p && !NET.ready) failNet('CONNECTION FAILED'); });
     c.on('close', () => { setTimeout(() => { if (NET.peer === p && !NET.host) failNet('HOST LEFT'); }, 400); });
   });
   p.on('error', e => { if (NET.peer === p && !NET.ready) failNet(netErr(e)); });
