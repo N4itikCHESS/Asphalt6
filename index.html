@@ -20,11 +20,11 @@ const JINGLE=[[9, 42, 0.0, 0.021], [1, 57, 0.0, 0.061], [9, 36, 0.001, 0.021], [
    ASPHALT 6 ADRENALINE - 240x320 canvas edition
    Backdrops, bitmap font, icon and jingle come from the J2ME JAR.
    ============================================================ */
-const W = 240, H = 320, HOR = 128, ZK = H - HOR, HWB = 150;
+const W = 240, H = 320, HOR = 128, ZK = H - HOR, HWB = 185;
 const PY = 284, ZP = ZK / (PY - HOR);          // player car bottom row / camera distance
 const STRIPE = 3, ZMAX = 150, STEP = 1 / 60;
-const CK = 0.022;                              // curve strength on screen
-const LANES = [-0.667, 0, 0.667];
+const CK = 0.018;                              // curve strength on screen
+const LANES = [-0.62, 0, 0.62];
 
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d', { alpha: false });
@@ -46,19 +46,19 @@ function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save));
 
 /* ---------------- data ---------------- */
 const CARS = [
-  { name: 'VIPER GT',  top: 235, acc: .17, hand: 1.00, price: 0,     body: '#d42b2b', acc2: '#f4f4f4', style: 0 },
-  { name: 'FALCON RS', top: 262, acc: .19, hand: 1.08, price: 5000,  body: '#2c6bd8', acc2: '#f0c030', style: 1 },
-  { name: 'NOVA X',    top: 288, acc: .21, hand: 1.04, price: 12000, body: '#f0b020', acc2: '#202028', style: 1 },
-  { name: 'PHANTOM',   top: 315, acc: .23, hand: 1.18, price: 25000, body: '#30303c', acc2: '#18e0e8', style: 0 },
+  { name: 'VIPER GT',  top: 190, acc: .17, hand: 1.00, price: 0,     body: '#d42b2b', acc2: '#f4f4f4', style: 0 },
+  { name: 'FALCON RS', top: 212, acc: .19, hand: 1.08, price: 5000,  body: '#2c6bd8', acc2: '#f0c030', style: 1 },
+  { name: 'NOVA X',    top: 236, acc: .21, hand: 1.04, price: 12000, body: '#f0b020', acc2: '#202028', style: 1 },
+  { name: 'PHANTOM',   top: 260, acc: .23, hand: 1.18, price: 25000, body: '#30303c', acc2: '#18e0e8', style: 0 },
 ];
 const DIFFS = ['EASY', 'NORMAL', 'HARD'], DIFFK = [0.88, 0.95, 1.01];
 const TRK = [
-  { name: 'MONACO HARBOUR', bg: 0, len: 2300, seed: 7,  sky: '#9bb2c4', gnd: ['#8c979c', '#848f95'], road: ['#565b66', '#4e535e'], rum: ['#eeeeee', '#c83232'], fog: '#aec2d0', objs: ['palm', 'pole', 'bill', 'bld'] },
-  { name: 'METROPOLIS',     bg: 1, len: 2500, seed: 21, sky: '#78b4d8', gnd: ['#b8782f', '#aa6e2a'], road: ['#505560', '#484d58'], rum: ['#f0f0f0', '#2a58c8'], fog: '#a8d0e6', objs: ['bld', 'pole', 'bill', 'tree'] },
-  { name: 'PARADISE BAY',   bg: 2, len: 2400, seed: 33, sky: '#78b8dc', gnd: ['#3f9248', '#388840'], road: ['#5c5c62', '#54545a'], rum: ['#ffffff', '#e8a020'], fog: '#b6d8e4', objs: ['palm', 'palm', 'tree', 'pole'] },
-  { name: 'TOKYO NIGHTS',   bg: 3, len: 2600, seed: 45, sky: '#40206a', gnd: ['#3a1d5c', '#321850'], road: ['#2c2842', '#262238'], rum: ['#ff4fb0', '#f4f4ff'], fog: '#7a3a9a', objs: ['neon', 'bill', 'neon', 'bld'] },
-  { name: 'ALPINE PEAKS',   bg: 4, len: 2700, seed: 58, sky: '#8cc0e8', gnd: ['#e8f0f4', '#d8e6ee'], road: ['#686e78', '#60666f'], rum: ['#ffffff', '#d03030'], fog: '#cfe2ee', objs: ['pine', 'pine', 'pole', 'bill'] },
-  { name: 'CAPE SUNSET',    bg: 5, len: 2800, seed: 71, sky: '#c8685a', gnd: ['#a8523c', '#9c4a36'], road: ['#5c4a54', '#54424c'], rum: ['#ffe8d0', '#c03828'], fog: '#d8907a', objs: ['bush', 'pole', 'bill', 'palm'] },
+  { name: 'MONACO HARBOUR', bg: 0, len: 1900, seed: 7,  sky: '#9bb2c4', gnd: ['#8c979c', '#848f95'], road: ['#565b66', '#4e535e'], rum: ['#eeeeee', '#c83232'], fog: '#aec2d0', objs: ['palm', 'pole', 'bill', 'bld'] },
+  { name: 'METROPOLIS',     bg: 1, len: 2000, seed: 21, sky: '#78b4d8', gnd: ['#b8782f', '#aa6e2a'], road: ['#505560', '#484d58'], rum: ['#f0f0f0', '#2a58c8'], fog: '#a8d0e6', objs: ['bld', 'pole', 'bill', 'tree'] },
+  { name: 'PARADISE BAY',   bg: 2, len: 1950, seed: 33, sky: '#78b8dc', gnd: ['#3f9248', '#388840'], road: ['#5c5c62', '#54545a'], rum: ['#ffffff', '#e8a020'], fog: '#b6d8e4', objs: ['palm', 'palm', 'tree', 'pole'] },
+  { name: 'TOKYO NIGHTS',   bg: 3, len: 2100, seed: 45, sky: '#40206a', gnd: ['#3a1d5c', '#321850'], road: ['#2c2842', '#262238'], rum: ['#ff4fb0', '#f4f4ff'], fog: '#7a3a9a', objs: ['neon', 'bill', 'neon', 'bld'] },
+  { name: 'ALPINE PEAKS',   bg: 4, len: 2200, seed: 58, sky: '#8cc0e8', gnd: ['#e8f0f4', '#d8e6ee'], road: ['#686e78', '#60666f'], rum: ['#ffffff', '#d03030'], fog: '#cfe2ee', objs: ['pine', 'pine', 'pole', 'bill'] },
+  { name: 'CAPE SUNSET',    bg: 5, len: 2250, seed: 71, sky: '#c8685a', gnd: ['#a8523c', '#9c4a36'], road: ['#5c4a54', '#54424c'], rum: ['#ffe8d0', '#c03828'], fog: '#d8907a', objs: ['bush', 'pole', 'bill', 'palm'] },
 ];
 
 /* ---------------- assets ---------------- */
@@ -350,9 +350,10 @@ function drawWorld(T, pos, px, bgX, dyn) {
     ctx.fillStyle = c.rd[far ? 0 : st]; ctx.fillRect(cx - hw, y0, hw * 2, hh);
     if (q < 2.4 + step * .3) {
       const cw = hw / 4; for (let k = 0; k < 8; k++) { ctx.fillStyle = ((k + (wp * 2 | 0)) & 1) ? '#f4f4f4' : '#181818'; ctx.fillRect(cx - hw + k * cw, y0, cw + 1, hh); }
-    } else if (st && z < 70) {
-      ctx.fillStyle = c.ln; const lw = Math.max(1, hw * .03);
-      ctx.fillRect(cx - hw / 3 - lw / 2, y0, lw, hh); ctx.fillRect(cx + hw / 3 - lw / 2, y0, lw, hh);
+    } else {
+      ctx.fillStyle = c.ln;
+      const ew = Math.max(1, hw * .04); ctx.fillRect(cx - hw * .94, y0, ew, hh); ctx.fillRect(cx + hw * .94 - ew, y0, ew, hh);
+      if (st && z < 110) { const lw = Math.max(2, hw * .05); ctx.fillRect(cx - hw * .31 - lw / 2, y0, lw, hh); ctx.fillRect(cx + hw * .31 - lw / 2, y0, lw, hh); }
     }
   }
   SP.length = 0;
@@ -402,10 +403,10 @@ function startRace() {
   // traffic
   R.traffic = [];
   const cols = ['#c8c8d0', '#3a8a4a', '#d8a030', '#4a5a9a', '#9a3a3a', '#e0e0e8', '#30a0a8'];
-  for (let p = 40; p < T.len; p += 24 + r() * 14) {
+  for (let p = 50; p < T.len; p += 40 + r() * 22) {
     const ln = (r() * 3) | 0, k = r(), col = cols[(r() * cols.length) | 0], style = k < .2 ? 2 : (k < .5 ? 1 : 0);
     R.traffic.push(mkTraffic(p, ln, col, style, r));
-    if (r() < .32) R.traffic.push(mkTraffic(p + r() * 8, (ln + 1 + (r() * 2 | 0)) % 3, cols[(r() * cols.length) | 0], r() < .3 ? 2 : 0, r));
+    if (r() < .2) R.traffic.push(mkTraffic(p + r() * 8, (ln + 1 + (r() * 2 | 0)) % 3, cols[(r() * cols.length) | 0], r() < .3 ? 2 : 0, r));
   }
   // rivals
   const rc = ['#18a858', '#e8e8f0', '#e06820'], names = ['SPEEDER', 'DRIFTER', 'RACER X'];
@@ -415,7 +416,7 @@ function startRace() {
   ptrs.clear(); recompute();
 }
 function mkTraffic(p, ln, col, style, r) {
-  return { pos: p, x: LANES[ln], tx: LANES[ln], v: 13 + r() * 12, img: carSprite(col, style === 1 ? '#f4f4f4' : '', style), rp: 0, nm: 0, tr: 1 };
+  return { pos: p, x: LANES[ln], tx: LANES[ln], v: 10 + r() * 9, img: carSprite(col, style === 1 ? '#f4f4f4' : '', style), rp: 0, nm: 0, tr: 1 };
 }
 function wrapRel(a, b, L) { return ((a - b) % L + L + L / 2) % L - L / 2; }
 function pauseRace() {
@@ -447,10 +448,10 @@ function updateRace(dt) {
   P.drift = drift;
   // speed
   const off = Math.abs(P.x) > 1.1;
-  let cap = maxV * (P.nOn ? 1.32 : 1) * (off ? .5 : 1);
+  let cap = maxV * (P.nOn ? 1.22 : 1) * (off ? .5 : 1);
   if (finished) cap = 0;
   if (brake || finished) P.v -= maxV * (finished ? .35 : .95) * dt;
-  else if (P.v < cap) P.v += maxV * car.acc * (P.nOn ? 2.6 : 1) * (1.12 - .62 * P.v / Math.max(1, cap)) * dt;
+  else if (P.v < cap) P.v += maxV * car.acc * (P.nOn ? 2.2 : 1) * (1.12 - .62 * P.v / Math.max(1, cap)) * dt;
   else P.v -= maxV * (off ? .6 : .3) * dt;
   if (drift) { P.v -= maxV * .12 * dt; P.nit = Math.min(100, P.nit + 16 * dt); R.drift += dt; }
   P.v = Math.max(0, P.v);
@@ -480,14 +481,14 @@ function updateRace(dt) {
     const rel = wrapRel(o.pos, P.pos, L), rp = o.rp, dx = Math.abs(P.x - o.x);
     if (Math.abs(rel) < 6 && Math.abs(rel - rp) < 5) {
       const cross = (rp > .4 && rel < -.25) || (rp < -.25 && rel > .4);
-      if (dx < .4 && ((rel > -.25 && rel < .4) || cross) && P.hit <= 0 && !finished) {
-        P.hit = .7; const rear = rp >= 0; R.crashes++;
+      if (dx < .33 && ((rel > -.2 && rel < .35) || cross) && P.hit <= 0 && !finished) {
+        P.hit = 1.2; const rear = rp >= 0; R.crashes++;
         P.v = rear ? Math.min(P.v, o.v * .85) : P.v * .7;
         if (!rear) o.v = Math.min(o.v + 4, maxV);
         const dir = P.x === o.x ? (Math.random() < .5 ? -1 : 1) : (P.x > o.x ? 1 : -1);
         P.x += dir * .22; R.shake = .5; R.flash = .25; P.nOn = 0;
         spark(W / 2, PY - 10, 14, ['#ffe080', '#fff', '#ff9030', '#ff5020'], 80); sfx('crash'); msg('CRASH!', '#ff5040');
-      } else if (rp > 0 && rel <= 0 && !o.nm && dx >= .4 && dx < .78 && P.v > maxV * .45 && P.hit <= 0 && !finished) {
+      } else if (rp > 0 && rel <= 0 && !o.nm && dx >= .33 && dx < .8 && P.v > maxV * .45 && P.hit <= 0 && !finished) {
         o.nm = 1; R.near++; P.nit = Math.min(100, P.nit + 12); sfx('near'); msg('NEAR MISS! +NITRO', '#40ff90');
       }
       if (Math.abs(rel) > 3) o.nm = 0;
