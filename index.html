@@ -12,18 +12,15 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none
 #app.ls .pg{height:100%}
 #c{grid-area:c;display:block;image-rendering:pixelated;image-rendering:crisp-edges;background:#000;touch-action:none;outline:none;align-self:start}
 #app.ls #c{align-self:center}
-.pg{display:none;gap:3.5vmin;padding:2.5vmin;box-sizing:border-box;width:100%}
+.pg{display:none;gap:3vmin;padding:2.5vmin;box-sizing:border-box;width:100%;align-items:center;justify-content:center}
 #app.pt .pg,#app.ls .pg{display:flex}
 #pL{grid-area:l}#pR{grid-area:r}
-#app.ls .pg{flex-direction:row;align-items:flex-end;padding-bottom:6vmin}
-#app.ls #pR{flex-direction:column;align-items:stretch;justify-content:flex-end}
-.pg b{flex:1;display:flex;align-items:center;justify-content:center;background:#2a3fb0;box-shadow:inset 0 6px 0 #6a82ff,inset 6px 0 0 #4a62e0,inset 0 -9px 0 #141c66,inset -6px 0 0 #1c2784;border:6px solid #05071a;border-radius:0;clip-path:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));touch-action:none;-webkit-user-select:none;user-select:none;min-height:56px;min-width:0;box-sizing:border-box}
-#app.ls .pg b{height:46%;max-height:150px;flex:1}
-#app.ls #pR b{flex:none;height:30%;width:100%}
-#app.pt .pg b{max-height:150px;align-self:center;height:100%}
+#app.ls .pg{flex-direction:row;align-items:center;justify-content:center}
+.pg b{flex:1 1 0;aspect-ratio:1/1;max-width:150px;min-height:0;display:flex;align-items:center;justify-content:center;background:#8c9199;box-shadow:inset 0 6px 0 #d2d6db,inset 6px 0 0 #b4b9c0,inset 0 -6px 0 #4a4e56,inset -6px 0 0 #60646c;border:6px solid #15171b;border-radius:0;clip-path:polygon(0 12px,6px 12px,6px 6px,12px 6px,12px 0,calc(100% - 12px) 0,calc(100% - 12px) 6px,calc(100% - 6px) 6px,calc(100% - 6px) 12px,100% 12px,100% calc(100% - 12px),calc(100% - 6px) calc(100% - 12px),calc(100% - 6px) calc(100% - 6px),calc(100% - 12px) calc(100% - 6px),calc(100% - 12px) 100%,12px 100%,12px calc(100% - 6px),6px calc(100% - 6px),6px calc(100% - 12px),0 calc(100% - 12px));touch-action:none;-webkit-user-select:none;user-select:none;min-width:0;box-sizing:border-box}
 .pg b canvas{image-rendering:pixelated;display:block;pointer-events:none}
-.pg b .d{display:none}.pg b.on .a{display:none}.pg b.on .d{display:block}
-.pg b.on{background:#ffd21a;box-shadow:inset 0 6px 0 #fff27a,inset 6px 0 0 #ffe450,inset 0 -9px 0 #b87800,inset -6px 0 0 #d49a00;transform:translateY(3px)}
+
+.pg b.on{background:#666b73;box-shadow:inset 0 6px 0 #40444b,inset 6px 0 0 #50545b,inset 0 -6px 0 #82878f,inset -6px 0 0 #7a7f87;transform:translateY(3px)}
+.pg b.on canvas{filter:brightness(1.3)}
 #ld{position:fixed;color:#fff;font:12px monospace}
 </style></head><body><div id="ld">LOADING...</div><div id="app" class="off"><div class="pg" id="pL"><b data-k="l" class="ar"></b><b data-k="r" class="ar rt"></b></div><canvas id="c" width="240" height="320" tabindex="0"></canvas><div class="pg" id="pR"><b data-k="b"></b><b data-k="n"></b></div></div>
 <script>
@@ -67,7 +64,7 @@ const SAVE_KEY = 'asphalt6_240x320_v1';
 let save = { cash: 0, owned: [1, 0, 0, 0], car: 0, track: 0, best: {}, opt: {}, name: 'PLAYER', col: 0, mcar: 0 };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); if (s) Object.assign(save, s); } catch (e) {}
 save.opt = Object.assign({ sfx: 1, mus: 1, diff: 1, laps: 2, pad: 0, gfx: 0 }, save.opt);
-let QSTEP = 2, FDT = 1 / 60;   // road row-band height (1 high, 2 med, 3 low) and frame delta
+let QSTEP = 2, FDT = 1 / 60;
 function applyGfx() { const g = save.opt.gfx; if (g) QSTEP = g === 1 ? 1 : g === 2 ? 2 : 3; }
 applyGfx();
 if (!save.ver) {   // migrate saves from the 4-car garage
@@ -267,12 +264,32 @@ function padSync() {
   recompute();
 }
 function buildPad() {
-  const lab = (s, col, sh) => { const w = textW(s, 1) + 2, c = document.createElement('canvas'); c.width = w; c.height = 14; const g = c.getContext('2d'); drawStr(g, s, 1, 3, 1, sh); drawStr(g, s, 0, 2, 1, col); c.style.width = w * 3 + 'px'; c.style.maxWidth = '84%'; c.style.height = 'auto'; c.style.aspectRatio = w + '/14'; return c; };
-  const arr = (dir, col, sh) => { const c = document.createElement('canvas'); c.width = 10; c.height = 15; const g = c.getContext('2d'); for (let r = 0; r < 13; r++) { const n = Math.min(r, 12 - r) + 1, x = dir < 0 ? 7 - n : 0; g.fillStyle = sh; g.fillRect(x + 1, r + 1, n, 1); g.fillStyle = col; g.fillRect(x, r, n, 1); } c.style.width = '40px'; c.style.maxWidth = '50%'; c.style.height = 'auto'; c.style.aspectRatio = '10/15'; return c; };
-  for (const k in padEls) {
-    const b = padEls[k], mk2 = (col, sh) => k === 'l' ? arr(-1, col, sh) : k === 'r' ? arr(1, col, sh) : lab(k === 'b' ? 'BRAKE' : 'NITRO', col, sh);
-    const a = mk2('#ffffff', '#0a0e30'), d = mk2('#1a1204', '#fff0a0'); a.className = 'a'; d.className = 'd'; b.appendChild(a); b.appendChild(d);
-  }
+  const mkc = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const outline = c => {                       // dark 1px pixel outline around everything drawn
+    const g = c.getContext('2d'), w = c.width, h = c.height, id = g.getImageData(0, 0, w, h), d = id.data, o = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (d[(y * w + x) * 4 + 3]) continue; if ((x > 0 && d[(y * w + x - 1) * 4 + 3]) || (x < w - 1 && d[(y * w + x + 1) * 4 + 3]) || (y > 0 && d[((y - 1) * w + x) * 4 + 3]) || (y < h - 1 && d[((y + 1) * w + x) * 4 + 3])) o.push((y * w + x) * 4); }
+    for (const k of o) { d[k] = 20; d[k + 1] = 22; d[k + 2] = 26; d[k + 3] = 255; } g.putImageData(id, 0, 0);
+  };
+  const fit = (c, z) => { c.style.width = c.width * z + 'px'; c.style.maxWidth = '62%'; c.style.height = 'auto'; c.style.aspectRatio = c.width + '/' + c.height; return c; };
+  const arrow = dir => { const c = mkc(11, 15), g = c.getContext('2d'); for (let r = 0; r < 13; r++) { const n = Math.min(r, 12 - r) + 1, x = dir < 0 ? 8 - n : 1; g.fillStyle = '#e6e9ed'; g.fillRect(x, r + 1, n, 1); g.fillStyle = '#b4b9c0'; g.fillRect(dir < 0 ? x : x + n - 1, r + 1, 1, 1); } outline(c); return fit(c, 5); };
+  const tyre = () => {                          // pixel tyre: tread blocks, sidewall, alloy rim with spokes, hub
+    const N = 20, c = mkc(N, N), g = c.getContext('2d'), m = (N - 1) / 2;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - m, dy = y - m, r = Math.sqrt(dx * dx + dy * dy), a = Math.atan2(dy, dx); let col = null;
+      if (r <= 9.6) { col = '#2b2e34'; if (r > 7.9) col = (Math.floor((a + 3.1416) / 6.2832 * 16) & 1) ? '#1a1c20' : '#3a3e46'; else if (r > 6.3) col = '#4a4e57'; else if (r > 3.3) { col = '#b9bec6'; const sp = Math.abs(Math.sin(a * 2.5)); if (sp > .93 || r < 3.9) col = '#7d838c'; } else col = '#8a9099'; if (r <= 1.4) col = '#2b2e34'; if (r > 3.3 && r <= 6.3 && dx + dy < -3) col = col === '#b9bec6' ? '#e2e5e9' : col; }
+      if (col) { g.fillStyle = col; g.fillRect(x, y, 1, 1); }
+    }
+    outline(c); return fit(c, 6);
+  };
+  const bottle = () => {                         // pixel gas (nitro) cylinder: valve, shoulder, body with band + bolt
+    const c = mkc(14, 22), g = c.getContext('2d'), R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    R(4, 0, 6, 2, '#7d838c'); R(5, 0, 4, 1, '#b4b9c0'); R(6, 2, 2, 2, '#9a9fa8'); R(3, 4, 8, 1, '#c8ccd2'); R(2, 5, 10, 1, '#c8ccd2');
+    R(1, 6, 12, 14, '#aeb4bc'); R(1, 6, 3, 14, '#dfe3e8'); R(10, 6, 3, 14, '#7d838c'); R(12, 6, 1, 14, '#5e636b');
+    R(1, 10, 12, 4, '#4a4e56'); R(2, 11, 10, 2, '#e6e9ed'); R(6, 10, 1, 1, '#4a4e56'); R(7, 11, 1, 1, '#4a4e56'); R(5, 12, 2, 1, '#4a4e56'); R(6, 13, 1, 1, '#4a4e56');
+    R(1, 20, 12, 1, '#5e636b'); R(2, 21, 10, 1, '#4a4e56');
+    outline(c); return fit(c, 6);
+  };
+  for (const k in padEls) padEls[k].appendChild(k === 'l' ? arrow(-1) : k === 'r' ? arrow(1) : k === 'b' ? tyre() : bottle());
 }
 const PNAV = { l: 'left', r: 'right', b: 'back', n: 'ok' };
 function padKeyAt(e) { const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest ? el.closest('[data-k]') : null; return b ? b.dataset.k : null; }
@@ -309,7 +326,7 @@ let lastPad = -1;
 function resize() {
   padVis = padOn(); const vw = innerWidth, vh = innerHeight, dpr = window.devicePixelRatio || 1, land = vw > vh * 1.1;
   appEl.className = padVis ? (land ? 'ls' : 'pt') : 'off';
-  let aw = vw, ah = vh; if (padVis) { if (land) aw = vw - 2 * Math.min(150, vw * .2); else ah = vh - Math.max(130, vh * .24); }
+  let aw = vw, ah = vh; if (padVis) { if (land) aw = vw - 2 * Math.min(190, vw * .24); else ah = vh - Math.max(130, vh * .24); }
   let s = Math.min(aw / W, ah / H);
   { const si = Math.floor(s * dpr) / dpr; if (si >= 1 && si >= s * .88) s = si; } if (s <= 0) s = 1;
   cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
@@ -1323,4 +1340,6 @@ Promise.all([...ASSETS.bg.map(loadImg), loadImg(ASSETS.font), loadImg(ASSETS.ico
 });
 })();
 
-</script></body></html>
+</script>
+</body>
+</html>
