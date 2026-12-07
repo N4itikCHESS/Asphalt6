@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Asphalt 6 Adrenaline 240x320</title>
+<title>Asphalt6</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #app{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
@@ -74,7 +74,7 @@ if (!save.ver) {   // migrate saves from the 4-car garage
 }
 while (save.owned.length < 8) save.owned.push(0);
 save.col = clamp(save.col | 0, 0, 7); save.mcar = clamp(save.mcar | 0, 0, 7);
-save.name = String(save.name || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 7) || 'PLAYER';
+save.name = String(save.name || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 8) || 'PLAYER';
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------------- data ---------------- */
@@ -236,7 +236,7 @@ addEventListener('keydown', e => {
   if (e.key in NAV || e.key in KEYS || e.key === 'p' || e.key === 'P' || e.key === 'm' || e.key === 'M') e.preventDefault();
   if (e.key === 'm' || e.key === 'M') { save.opt.mus = save.opt.sfx = (save.opt.mus || save.opt.sfx) ? 0 : 1; applyVol(); persist(); return; }
   if (S.mode === 'join' && /^[a-zA-Z]$/.test(e.key)) { const ch = e.key.toUpperCase(); if (CODE_AL.includes(ch)) { S.jc[S.jp] = ch; S.jp = Math.min(3, S.jp + 1); sfx('sel'); } return; }
-  if (S.mode === 'name' && /^[a-zA-Z01379]$/.test(e.key)) { S.nm[S.jp] = e.key.toUpperCase(); S.jp = Math.min(6, S.jp + 1); sfx('sel'); return; }
+  if (S.mode === 'name' && /^[a-zA-Z01379]$/.test(e.key)) { S.nm[S.jp] = e.key.toUpperCase(); S.jp = Math.min(7, S.jp + 1); sfx('sel'); return; }
   if (S.mode === 'name' && e.key === 'Backspace') { S.nm[S.jp] = ' '; S.jp = Math.max(0, S.jp - 1); return; }
   if (S.mode === 'join' && e.key === 'Backspace') { S.jp = Math.max(0, S.jp - 1); return; }
   if (S.mode === 'race') {
@@ -270,7 +270,7 @@ function buildPad() {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { if (d[(y * w + x) * 4 + 3]) continue; if ((x > 0 && d[(y * w + x - 1) * 4 + 3]) || (x < w - 1 && d[(y * w + x + 1) * 4 + 3]) || (y > 0 && d[((y - 1) * w + x) * 4 + 3]) || (y < h - 1 && d[((y + 1) * w + x) * 4 + 3])) o.push((y * w + x) * 4); }
     for (const k of o) { d[k] = 20; d[k + 1] = 22; d[k + 2] = 26; d[k + 3] = 255; } g.putImageData(id, 0, 0);
   };
-  const fit = (c, z) => { c.style.width = c.width * z + 'px'; c.style.maxWidth = '62%'; c.style.height = 'auto'; c.style.aspectRatio = c.width + '/' + c.height; return c; };
+  const fit = (c, z, mw) => { c.style.width = c.width * z + 'px'; c.style.maxWidth = mw || '62%'; c.style.height = 'auto'; c.style.aspectRatio = c.width + '/' + c.height; return c; };
   const arrow = dir => { const c = mkc(11, 15), g = c.getContext('2d'); for (let r = 0; r < 13; r++) { const n = Math.min(r, 12 - r) + 1, x = dir < 0 ? 8 - n : 1; g.fillStyle = '#e6e9ed'; g.fillRect(x, r + 1, n, 1); g.fillStyle = '#b4b9c0'; g.fillRect(dir < 0 ? x : x + n - 1, r + 1, 1, 1); } outline(c); return fit(c, 5); };
   const tyre = () => {                          // pixel tyre: tread blocks, sidewall, alloy rim with spokes, hub
     const N = 20, c = mkc(N, N), g = c.getContext('2d'), m = (N - 1) / 2;
@@ -287,7 +287,7 @@ function buildPad() {
     R(1, 6, 12, 14, '#aeb4bc'); R(1, 6, 3, 14, '#dfe3e8'); R(10, 6, 3, 14, '#7d838c'); R(12, 6, 1, 14, '#5e636b');
     R(1, 10, 12, 4, '#4a4e56'); R(2, 11, 10, 2, '#e6e9ed'); R(6, 10, 1, 1, '#4a4e56'); R(7, 11, 1, 1, '#4a4e56'); R(5, 12, 2, 1, '#4a4e56'); R(6, 13, 1, 1, '#4a4e56');
     R(1, 20, 12, 1, '#5e636b'); R(2, 21, 10, 1, '#4a4e56');
-    outline(c); return fit(c, 6);
+    outline(c); return fit(c, 6, '40%');
   };
   for (const k in padEls) padEls[k].appendChild(k === 'l' ? arrow(-1) : k === 'r' ? arrow(1) : k === 'b' ? tyre() : bottle());
 }
@@ -887,7 +887,7 @@ function menuItems() {
       { t: 'QUIT', a: () => { go('main'); setMusic('menu'); } }];
     case 'mp': return [{ t: 'HOST GAME', a: () => hostGame() }, { t: 'JOIN GAME', a: () => { S.jc = S.jc || ['A', 'A', 'A', 'A']; go('join'); } }, { t: 'PROFILE', a: () => go('prof') }, { t: 'BACK', a: () => go('main') }];
     case 'prof': return [
-      { t: () => 'NAME: ' + save.name, a: () => { S.nm = save.name.padEnd(7).split(''); go('name'); } },
+      { t: () => 'NAME: ' + save.name, a: () => { S.nm = save.name.padEnd(8).split(''); go('name'); } },
       { t: () => 'COLOR: ' + PCN[save.col], v: 1, a: d => { save.col = (save.col + (d || 1) + 8) % 8; persist(); } },
       { t: () => 'CAR: ' + CARS[save.mcar].name, v: 1, a: d => { save.mcar = (save.mcar + (d || 1) + CARS.length) % CARS.length; persist(); } },
       { t: 'BACK', a: () => go('mp') }];
@@ -912,7 +912,7 @@ function menuKey(k) {
   }
   if (mode === 'name') {
     if (k === 'up' || k === 'down') { const cur = NAME_AL.indexOf(S.nm[S.jp]); S.nm[S.jp] = NAME_AL[(cur + (k === 'up' ? 1 : NAME_AL.length - 1)) % NAME_AL.length]; sfx('sel'); }
-    else if (k === 'left') S.jp = Math.max(0, S.jp - 1); else if (k === 'right') S.jp = Math.min(6, S.jp + 1);
+    else if (k === 'left') S.jp = Math.max(0, S.jp - 1); else if (k === 'right') S.jp = Math.min(7, S.jp + 1);
     else if (k === 'ok') { sfx('ok'); save.name = S.nm.join('').trim() || 'PLAYER'; persist(); go('prof'); } else if (k === 'back') { sfx('back'); go('prof'); }
     return;
   }
@@ -1003,8 +1003,8 @@ function drawMenus(dt) {
     const cr = CARS[save.mcar]; blit(carSprite(PCOL[save.col], cr.acc2, cr.model), 56, 214, 128, 80);
   } else if (m === 'name') {
     text('YOUR NAME', W / 2, 32, 2, '#ffe040', 1);
-    for (let i = 0; i < 7; i++) {
-      const x = 36 + i * 24, y = 96, sel = i === S.jp;
+    for (let i = 0; i < 8; i++) {
+      const x = 25 + i * 24, y = 96, sel = i === S.jp;
       panel(x, y, 22, 36, .75);
       if (sel) { ctx.fillStyle = 'rgba(255,200,40,.35)'; ctx.fillRect(x, y, 22, 36); ctx.fillStyle = '#ffe040'; ctx.beginPath(); ctx.moveTo(x + 11, y - 12); ctx.lineTo(x + 3, y - 4); ctx.lineTo(x + 19, y - 4); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 11, y + 48); ctx.lineTo(x + 3, y + 40); ctx.lineTo(x + 19, y + 40); ctx.fill(); }
       if (S.nm[i] !== ' ') text(S.nm[i], x + 11, y + 11, 2, sel ? '#ffe040' : '#fff', 1);
@@ -1040,7 +1040,14 @@ function drawMenus(dt) {
       ctx.fillStyle = '#ffe040'; ctx.beginPath(); ctx.moveTo(9, 204); ctx.lineTo(3, 211); ctx.lineTo(9, 218); ctx.fill(); ctx.beginPath(); ctx.moveTo(W - 9, 204); ctx.lineTo(W - 3, 211); ctx.lineTo(W - 9, 218); ctx.fill();
       addHit(0, 196, 60, 26, () => menuKey('left')); addHit(W - 60, 196, 60, 26, () => menuKey('right')); addHit(70, 220, 100, 22, () => menuKey('down'));
       const n = lob.pl.filter(Boolean).length;
-      if (!NET.code) text(NET.st, W / 2, 258, 2, '#bcd', 1); else button(30, 250, 180, 28, n > 1 ? 'START' : 'WAIT FOR PLAYERS', n > 1 ? '#ffe040' : '#8a8a8a', () => menuKey('ok'));
+      if (!NET.code) text(NET.st, W / 2, 258, 2, '#bcd', 1);
+      else if (n > 1) button(30, 250, 180, 28, 'START', '#ffe040', () => menuKey('ok'));
+      else {      // alone in the room: calm "waiting" strip with animated dots
+        panel(30, 250, 180, 28, .8); ctx.fillStyle = '#ffe040'; ctx.fillRect(30, 250, 4, 28);
+        const tw = textW('WAITING', 2), x0 = Math.round(120 - (tw + 32) / 2), ph = ((performance.now() / 380) | 0) % 3;
+        text('WAITING', x0, 257, 2, '#ffe040', 0);
+        for (let i = 0; i < 3; i++) { ctx.fillStyle = i === ph ? '#ffe040' : 'rgba(255,224,64,.3)'; ctx.fillRect(x0 + tw + 7 + i * 9, 267, 5, 5); }
+      }
     } else text(NET.ready ? 'WAITING FOR HOST' : NET.st, W / 2, 258, 2, '#bcd', 1);
     text('BACK', W / 2, 294, 2, '#bcd', 1); addHit(60, 284, 120, 30, () => menuKey('back'));
   } else if (m === 'track') {
@@ -1089,7 +1096,7 @@ const NET = { st: '', host: 0, peer: null, conn: null, inf: [null, null, null, n
 const PCOL = ['#d42b2b', '#2c6bd8', '#2fb050', '#f0b020', '#f07820', '#8a40d8', '#20c8d8', '#e8e8f0'];
 const PCN = ['RED', 'BLUE', 'GREEN', 'YELLOW', 'ORANGE', 'PURPLE', 'CYAN', 'WHITE'];
 const NAME_AL = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-function cleanInf(x, d) { if (!x || typeof x !== 'object') return d || null; const n = String(x.n || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 7) || 'PLAYER'; return { n, c: clamp(x.c | 0, 0, 7), k: clamp(x.k | 0, 0, 7) }; }
+function cleanInf(x, d) { if (!x || typeof x !== 'object') return d || null; const n = String(x.n || '').toUpperCase().replace(/[^A-Z0-9 ]/g, '').trim().slice(0, 8) || 'PLAYER'; return { n, c: clamp(x.c | 0, 0, 7), k: clamp(x.k | 0, 0, 7) }; }
 function myInf() { return { n: save.name, c: save.col, k: save.mcar }; }
 const GRID = [{ x: -.25, p: 9 }, { x: .25, p: 9 }, { x: -.75, p: 9 }, { x: .75, p: 9 }];
 const CODE_AL = 'ABCDEFGHJKLMNPQRSTUVWXYZ', PFX = 'a6x240-';
@@ -1340,6 +1347,4 @@ Promise.all([...ASSETS.bg.map(loadImg), loadImg(ASSETS.font), loadImg(ASSETS.ico
 });
 })();
 
-</script>
-</body>
-</html>
+</script></body></html>
