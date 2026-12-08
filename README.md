@@ -27,7 +27,7 @@ On touch phones a control pad appears below the game screen (beside it in landsc
 ## Multiplayer (up to 4 players)
 Works on phones, PCs and also on Cloud Phone apps (for example Nokia 4G's phone): where WebRTC is missing the game switches by itself to a WebSocket relay (free public MQTT brokers, `broker.emqx.io` and `broker.hivemq.com`). Mixed rooms work, so a Cloud Phone can race against Android phones and PCs.
 
-The host is marked with a gold star. Set your look first: MULTIPLAYER > PROFILE lets you choose a name (up to 7 characters), a colour (8 choices) and a car (4 choices). Your choices are saved on your device and shown to the other players in the lobby, above your car during the race, and in the results. If two players pick the same name, the host's game adds the player number to the second one.
+The host is marked with a gold star. Set your look first: MULTIPLAYER > PROFILE lets you choose a name (up to 8 characters), a colour (8 choices) and a car (8 choices). Your choices are saved on your device and shown to the other players in the lobby, above your car during the race, and in the results. If two players pick the same name, the host's game adds the player number to the second one.
 
 1. Everyone opens the same game link on their own device.
 2. Host: MULTIPLAYER > HOST GAME. A 4-letter room code appears.
